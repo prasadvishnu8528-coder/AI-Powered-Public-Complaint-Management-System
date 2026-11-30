@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Authority Command Center</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body class="page-admin">
+  <div class="admin-shell">
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+      <div class="side-brand">
+        <span class="emblem" aria-hidden="true">&#9878;</span>
+        <div>
+          <strong>Command Center</strong>
+          <small>Authority Dispatch</small>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Ticket views">
+        <button type="button" class="nav-item active" data-view="all">
+          <span>Dashboard</span><span class="nav-count" id="navAll">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="Pending">
+          <span>Pending</span><span class="nav-count" id="navPending">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="In Progress">
+          <span>In Progress</span><span class="nav-count" id="navProgress">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="Solved">
+          <span>Solved</span><span class="nav-count" id="navSolved">0</span>
+        </button>
+        <a class="nav-item nav-link" href="{{ url_for('index') }}">
+          <span>Citizen Portal</span><span aria-hidden="true">&rarr;</span>
+        </a>
+      </nav>
+
+      <div class="side-foot">
+        <span class="live-dot" id="liveDot"></span>
+        <span id="liveText">Connecting...</span>
+      </div>
+    </aside>
+
+    <!-- ================= WORKSPACE ================= -->
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <h1>Grievance Command Center</h1>
+          <p class="muted small">Live overview of citizen grievances and authority dispatch</p>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="refreshBtn">Refresh</button>
+          <button type="button" class="btn btn-danger-outline btn-sm" id="resetBtn">Reset all data</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- KPI cards -->
+        <section class="kpi-grid" aria-label="Key indicators">
+          <div class="kpi kpi-pending">
+            <div class="kpi-label">Pending</div>
+            <div class="kpi-value" id="kpiPending">0</div>
+            <div class="kpi-sub">Awaiting dispatch</div>
+          </div>
+          <div class="kpi kpi-progress">
+            <div class="kpi-label">In Progress</div>
+            <div class="kpi-value" id="kpiProgress">0</div>
+            <div class="kpi-sub">Dispatched to authority</div>
+          </div>
+          <div class="kpi kpi-solved">
+            <div class="kpi-label">Solved</div>
+            <div class="kpi-value" id="kpiSolved">0</div>
+            <div class="kpi-sub">Closed with resolution</div>
+          </div>
+          <div class="kpi kpi-ring">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 88 88" width="88" height="88" role="img" aria-label="Service level">
+                <circle cx="44" cy="44" r="36" class="ring-bg" />
+                <circle cx="44" cy="44" r="36" class="ring-fg ring-blue" id="ringSla"
+                        pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"
+                        transform="rotate(-90 44 44)" />
+              </svg>
+              <span class="ring-center" id="slaValue">0%</span>
+            </div>
+            <div>
+              <div class="kpi-label">Service Level</div>
+              <div class="kpi-sub" id="slaSub">0 of 0 resolved</div>
+            </div>
+          </div>
+          <div class="kpi kpi-ring">
+            <div class="ring-wrap">
+              <svg viewBox="0 0 88 88" width="88" height="88" role="img" aria-label="Valid evidence rate">
+                <circle cx="44" cy="44" r="36" class="ring-bg" />
+                <circle cx="44" cy="44" r="36" class="ring-fg ring-green" id="ringValid"
+                        pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"
+                        transform="rotate(-90 44 44)" />
+              </svg>
+              <span class="ring-center" id="validValue">0%</span>
+            </div>
+            <div>
+              <div class="kpi-label">Valid Evidence Rate</div>
+              <div class="kpi-sub" id="validSub">0 of 0 valid</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Trend + categories -->
+        <section class="insight-grid">
+          <div class="card">
+            <div class="card-head">
+              <h2>7-Day Trend</h2>
+              <div class="chart-legend">
+                <span><i class="legend-dot lg-reported"></i>Reported</span>
+                <span><i class="legend-dot lg-solved"></i>Solved</span>
+              </div>
+            </div>
+            <div id="trendChart" class="chart-box"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Resolution by Category</h2>
+            </div>
+            <div id="categoryBars" class="cat-list"></div>
+          </div>
+        </section>
+
+        <!-- Complaints table -->
+        <section class="card">
+          <div class="card-head">
+            <h2>Complaints</h2>
+            <span class="muted small" id="resultCount">Showing 0 of 0</span>
+          </div>
+
+          <div class="toolbar">
+            <label class="sr-only" for="searchInput">Search complaints</label>
+            <input id="searchInput" type="search" placeholder="Search ID, citizen, location, category..." autocomplete="off" />
+            <label class="sr-only" for="urgencyFilter">Filter by urgency</label>
+            <select id="urgencyFilter">
+              <option value="All">All urgencies</option>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+            <label class="sr-only" for="statusFilter">Filter by status</label>
+            <select id="statusFilter">
+              <option value="all">All statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Solved">Solved</option>
+            </select>
+            <button type="button" class="btn btn-secondary btn-sm" id="clearFiltersBtn">Clear</button>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Date</th>
+                  <th>Citizen &amp; Location</th>
+                  <th>Category</th>
+                  <th>Urgency</th>
+                  <th>Validity</th>
+                  <th>Authority</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="ticketBody"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="emptyState" hidden>
+            <p>No complaints match the current view.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ================= DETAIL MODAL ================= -->
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h2 id="modalTitle">Grievance</h2>
+        <button type="button" class="icon-btn" id="modalClose" aria-label="Close details">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='admin.js') }}"></script>
+  
+  <button type="button" id="logoutBtn" class="btn btn-logout">Logout</button>
+  <script>
+  (() => {
+    const logoutBtn = document.getElementById("logoutBtn");
+    if (!logoutBtn) return;
+
+    logoutBtn.addEventListener("click", async () => {
+      logoutBtn.disabled = true;
+      try {
+        const res = await fetch("/api/auth/logout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" }
+        });
+        if (res.ok) {
+          window.location.href = "/admin/login";
+          return;
+        }
+      } catch (err) {
+        console.error("Logout request failed:", err);
+      }
+      // Fallback agar route redirect ya fallback chahiye ho
+      window.location.href = "/admin/login";
+    });
+  })();
+</script>
+</body>
+</html>

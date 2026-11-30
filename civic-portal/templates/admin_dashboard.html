@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Authority Command Center</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f8fafc; margin: 0; color: #0f172a; }
+    .header { background: #0b3d91; color: #fff; padding: 14px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .nav-group { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .nav-btn, .logout-btn { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 7px 14px; border-radius: 6px; text-decoration: none; font-size: 14px; cursor: pointer; }
+    .logout-btn { background: #dc2626; border-color: #dc2626; }
+    .container { max-width: 1140px; margin: 24px auto; padding: 0 20px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 20px 0; }
+    .card { background: #fff; padding: 18px; border-radius: 8px; border: 1px solid #e2e8f0; }
+    .card .num { font-size: 28px; font-weight: bold; margin: 6px 0; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; border: 1px solid #e2e8f0; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+    th { background: #f1f5f9; font-size: 12px; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div>
+      <strong>⚖ Command Center</strong>
+      <div style="font-size: 12px; opacity: 0.9;">Authority Dispatch</div>
+    </div>
+
+    <div class="nav-group">
+      <a class="nav-btn" href="{{ url_for('admin_dashboard') }}">Dashboard ({{ stats.pending + stats.in_progress + stats.solved }})</a>
+      <span class="nav-btn">Pending {{ stats.pending }}</span>
+      <span class="nav-btn">In Progress {{ stats.in_progress }}</span>
+      <span class="nav-btn">Solved {{ stats.solved }}</span>
+      <a class="nav-btn" href="/">Citizen Portal →</a>
+
+      <form method="POST" action="{{ url_for('admin_logout') }}" style="margin: 0;">
+        <button type="submit" class="logout-btn">Logout</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="container">
+    <h2>Grievance Command Center</h2>
+    <p>Live overview of citizen grievances and authority dispatch</p>
+
+    <div class="cards">
+      <div class="card">
+        <div>PENDING</div>
+        <div class="num">{{ stats.pending }}</div>
+        <div>Awaiting dispatch</div>
+      </div>
+      <div class="card">
+        <div>IN PROGRESS</div>
+        <div class="num">{{ stats.in_progress }}</div>
+        <div>Dispatched to authority</div>
+      </div>
+      <div class="card">
+        <div>SOLVED</div>
+        <div class="num">{{ stats.solved }}</div>
+        <div>Closed with resolution</div>
+      </div>
+    </div>
+
+    <h3>Complaints</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Ticket ID</th>
+          <th>Date</th>
+          <th>Citizen &amp; Location</th>
+          <th>Category</th>
+          <th>Urgency</th>
+          <th>Validity</th>
+          <th>Authority</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in complaints %}
+        <tr>
+          <td>{{ c.ticket_id }} {% if c.has_img %}[IMG]{% endif %}</td>
+          <td>{{ c.date }}</td>
+          <td><strong>{{ c.citizen }}</strong> — {{ c.location }}</td>
+          <td>{{ c.category }}</td>
+          <td>{{ c.urgency }}</td>
+          <td>{{ c.validity }}</td>
+          <td>{{ c.authority }}</td>
+          <td>{{ c.status }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

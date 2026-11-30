@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In with Admin Key</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; }
+    .topbar { background: #0b3d91; color: #fff; padding: 12px 20px; }
+    .topbar a { color: #fff; text-decoration: none; font-size: 14px; }
+    .card { max-width: 420px; margin: 48px auto; background: #fff; padding: 28px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+    label { display: block; font-weight: bold; margin-bottom: 8px; }
+    input[type="password"] { width: 100%; padding: 10px; margin-bottom: 16px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; }
+    button { width: 100%; padding: 11px; background: #0b3d91; color: #fff; border: none; border-radius: 6px; font-size: 15px; cursor: pointer; }
+    .alert-error { background: #fee2e2; color: #991b1b; padding: 10px 12px; border-radius: 6px; margin-top: 14px; }
+    .alert-info, .alert-warning { background: #e0f2fe; color: #075985; padding: 10px 12px; border-radius: 6px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="/">← Citizen Portal</a>
+  </div>
+
+  <div class="card">
+    <h2>Sign In with Admin Key</h2>
+    <p>Enter your official access key to dispatch and resolve grievances.</p>
+
+    <form method="POST" action="{{ url_for('admin_login', next=request.args.get('next', '')) }}">
+      <label for="access_key">Admin Access Key *</label>
+      <input type="password" id="access_key" name="access_key" required autofocus />
+      <button type="submit">Unlock Command Center</button>
+    </form>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+</body>
+</html>

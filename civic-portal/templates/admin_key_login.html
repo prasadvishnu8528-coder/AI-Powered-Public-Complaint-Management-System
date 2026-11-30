@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Authority Key Login — Grievance Command Center</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  <style>
+    :root {
+      --auth-navy: #0842a0;
+      --auth-navy-dark: #062f73;
+      --auth-bg: #f3f5f9;
+      --auth-card: #ffffff;
+      --auth-border: #dbe2ee;
+      --auth-text: #111827;
+      --auth-muted: #5b667a;
+      --auth-danger-bg: #fef2f2;
+      --auth-danger-border: #fca5a5;
+      --auth-danger-text: #b91c1c;
+      --auth-ok-bg: #f0fdf4;
+      --auth-ok-border: #86efac;
+      --auth-ok-text: #15803d;
+    }
+
+    body.auth-page {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--auth-bg);
+      color: var(--auth-text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    .auth-header {
+      background: linear-gradient(135deg, var(--auth-navy-dark), var(--auth-navy));
+      color: #ffffff;
+      padding: 16px 24px;
+      box-shadow: 0 2px 10px rgba(8, 66, 160, 0.16);
+    }
+
+    .auth-header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .auth-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .auth-brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .auth-brand p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .auth-back-link {
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.08);
+      transition: background 0.15s ease;
+    }
+
+    .auth-back-link:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .auth-main {
+      max-width: 440px;
+      margin: 48px auto;
+      padding: 0 16px;
+    }
+
+    .auth-card {
+      background: var(--auth-card);
+      border: 1px solid var(--auth-border);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    .auth-card-head {
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--auth-border);
+    }
+
+    .auth-card-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--auth-text);
+    }
+
+    .auth-card-head p {
+      margin: 4px 0 0;
+      font-size: 0.84rem;
+      color: var(--auth-muted);
+    }
+
+    .auth-group {
+      margin-bottom: 16px;
+    }
+
+    .auth-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--auth-text);
+    }
+
+    .auth-input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 11px 13px;
+      font-size: 0.94rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      background: #f8fafc;
+      color: var(--auth-text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .auth-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--auth-navy);
+      box-shadow: 0 0 0 3px rgba(8, 66, 160, 0.14);
+    }
+
+    .auth-submit {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: var(--auth-navy);
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .auth-submit:hover:not(:disabled) {
+      background: var(--auth-navy-dark);
+    }
+
+    .auth-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .auth-status {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      line-height: 1.45;
+      border: 1px solid var(--auth-border);
+      background: #f8fafc;
+      color: var(--auth-muted);
+    }
+
+    .auth-status.err {
+      background: var(--auth-danger-bg);
+      border-color: var(--auth-danger-border);
+      color: var(--auth-danger-text);
+      font-weight: 600;
+    }
+
+    .auth-status.ok {
+      background: var(--auth-ok-bg);
+      border-color: var(--auth-ok-border);
+      color: var(--auth-ok-text);
+      font-weight: 600;
+    }
+
+    .auth-status code {
+      background: rgba(8, 66, 160, 0.08);
+      color: var(--auth-navy-dark);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body class="auth-page">
+  <header class="auth-header">
+    <div class="auth-header-inner">
+      <div class="auth-brand">
+        <span class="auth-emblem" aria-hidden="true">&#9878;</span>
+        <div>
+          <h1>Authority Key Authentication</h1>
+          <p>Restricted access to Grievance Command Center</p>
+        </div>
+      </div>
+      <a class="auth-back-link" href="{{ url_for('index') }}">&larr; Citizen Portal</a>
+    </div>
+  </header>
+
+  <main class="auth-main">
+    <section class="auth-card">
+      <div class="auth-card-head">
+        <h2>Sign In with Admin Key</h2>
+        <p>Enter your official access key to dispatch and resolve grievances.</p>
+      </div>
+
+      <form id="keyForm" novalidate>
+        <div class="auth-group">
+          <label for="adminKey">Admin Access Key *</label>
+          <input
+            id="adminKey"
+            name="key"
+            type="password"
+            class="auth-input"
+            placeholder="Enter admin access key"
+            autocomplete="current-password"
+            required
+          />
+        </div>
+        <button type="submit" id="keyBtn" class="auth-submit">Unlock Command Center</button>
+      </form>
+
+      <div id="keyMsg" class="auth-status" role="status" aria-live="polite">
+        Default demo key: <code>CIVIC-ADMIN-2026</code>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("keyForm");
+    const input = document.getElementById("adminKey");
+    const btn = document.getElementById("keyBtn");
+    const msg = document.getElementById("keyMsg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const key = input.value.trim();
+
+      if (!key) {
+        msg.textContent = "Please enter the admin access key.";
+        msg.className = "auth-status err";
+        input.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+      msg.textContent = "Verifying admin access key...";
+      msg.className = "auth-status";
+
+      try {
+        const res = await fetch("/api/auth/admin-key", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ key }),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+          msg.textContent = data.error || "Invalid admin key.";
+          msg.className = "auth-status err";
+          btn.disabled = false;
+          btn.textContent = "Unlock Command Center";
+          input.focus();
+          return;
+        }
+
+        msg.textContent = "Key verified. Redirecting to Command Center...";
+        msg.className = "auth-status ok";
+        const nextUrl = new URLSearchParams(window.location.search).get("next");
+        const safeTarget = nextUrl && nextUrl.startsWith("/admin") ? nextUrl : "/admin";
+        window.location.assign(safeTarget);
+      } catch (err) {
+        msg.textContent = "Unable to reach server. Check that python app.py is running.";
+        msg.className = "auth-status err";
+        btn.disabled = false;
+        btn.textContent = "Unlock Command Center";
+      }
+    });
+  </script>
+</body>
+</html>

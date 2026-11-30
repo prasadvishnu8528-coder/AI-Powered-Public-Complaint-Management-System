@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Civic Grievance Portal</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+</head>
+<body class="page-citizen">
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="brand">
+        <span class="emblem" aria-hidden="true">&#9878;</span>
+        <div>
+          <h1>Civic Grievance Portal</h1>
+          <p>AI-assisted verification &amp; routing to the responsible authority</p>
+        </div>
+      </div>
+      <a class="header-link" href="{{ url_for('admin') }}">Authority / Admin Portal &rarr;</a>
+    </div>
+  </header>
+
+  <main class="container citizen-grid">
+    <!-- ================= LEFT: SUBMISSION FORM ================= -->
+    <section class="col">
+      <div class="card">
+        <div class="card-head">
+          <h2>Lodge a Grievance</h2>
+          <span class="muted small">Fields marked * are required</span>
+        </div>
+
+        <form id="complaintForm" novalidate>
+          <div class="row-2">
+            <div class="field">
+              <label for="citizen_name">Citizen Name *</label>
+              <input id="citizen_name" name="citizen_name" type="text" maxlength="100" autocomplete="name" placeholder="Full name" />
+            </div>
+            <div class="field">
+              <label for="citizen_contact">Contact / Email *</label>
+              <input id="citizen_contact" name="citizen_contact" type="text" maxlength="100" autocomplete="off" placeholder="Phone number or email" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="location">Location / Ward *</label>
+            <input id="location" name="location" type="text" maxlength="200" autocomplete="off" placeholder="e.g. Ward 12, Sector 12 Main Market Lane" />
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="complaint">Complaint Description *</label>
+              <span class="muted small" id="charCount">0 / 2000</span>
+            </div>
+            <textarea id="complaint" name="complaint" rows="6" maxlength="2000" placeholder="Describe the civic issue in your own words..."></textarea>
+          </div>
+
+          <div class="field">
+            <span class="label-text">Photo / Video Evidence (optional)</span>
+            <label class="file-drop" for="evidence" id="fileDrop">
+              <input id="evidence" name="evidence" type="file" accept="image/*,video/*" class="sr-only" />
+              <span class="file-drop-icon" aria-hidden="true">&#8682;</span>
+              <span class="file-drop-text">
+                <strong>Click to upload</strong> or drag &amp; drop<br />
+                <span class="muted small">PNG, JPG, WEBP, MP4, WEBM &middot; max 16 MB</span>
+              </span>
+            </label>
+            <div id="previewBox" class="preview-box" hidden></div>
+          </div>
+
+          <div class="samples">
+            <span class="muted small">Quick samples:</span>
+            <button type="button" class="chip" data-sample="sanitation">Sanitation</button>
+            <button type="button" class="chip chip-danger" data-sample="safety">Critical Safety</button>
+            <button type="button" class="chip" data-sample="roads">Roads</button>
+            <button type="button" class="chip chip-warn" data-sample="injection">Prompt Injection test</button>
+          </div>
+
+          <button type="submit" id="submitBtn" class="btn btn-primary btn-block">
+            <span class="spinner" aria-hidden="true"></span>
+            <span class="btn-label">Verify &amp; Submit to Authority</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ================= RIGHT: RESULT + TRACKER ================= -->
+    <section class="col">
+      <div class="card" aria-live="polite">
+        <div class="card-head">
+          <h2>AI Verification &amp; Routing Result</h2>
+        </div>
+        <div id="result">
+          <div class="empty">
+            <div class="empty-icon" aria-hidden="true">&#9776;</div>
+            <p>No submission yet. Fill in the form (or pick a sample) and click <strong>Verify &amp; Submit to Authority</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Live Grievance Status Tracker</h2>
+          <span class="live-pill"><span class="live-dot"></span><span id="trackerMeta">Live</span></span>
+        </div>
+        <p class="muted small tracker-note">Shows grievances submitted from this device. Status updates automatically.</p>
+        <div id="tracker"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='citizen.js') }}"></script>
+</body>
+</html>
